@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>照片墙</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>照片墙</h1>
+    <span class="count">{{ total }} 个媒体 · {{ post_count }} 个帖子</span>
+    <div class="seg" role="group" aria-label="视图切换">
+      <button type="button" data-view="masonry" class="active" aria-pressed="true">瀑布流</button>
+      <button type="button" data-view="grid" aria-pressed="false">列表</button>
+    </div>
+    <button type="button" id="video-toggle" class="active" aria-pressed="true">动效</button>
+    <button type="button" id="autoscroll-btn" aria-pressed="false">自动</button>
+    <button type="button" id="autoscroll-speed-btn" aria-pressed="false" disabled>中</button>
+    <button type="button" id="random-btn">随机</button>
+  </header>
+
+  <main id="wall" class="masonry">
+    {% for post in posts %}
+      {% for it in post['items'] %}
+        {% set dims = media_dims.get(it.f) %}
+        <figure class="item{% if it.f in broken %} broken{% endif %}" data-src="/media/{{ it.f }}"{% if it.video %} data-is-video{% endif %}{% if dims %} style="aspect-ratio: {{ dims[0] }} / {{ dims[1] }}"{% endif %}>
+          {% if it.f in broken %}
+            <div class="broken-label">文件损坏<br><small>{{ it.f.split('_')[0] }}</small></div>
+          {% elif it.video %}
+            <video src="/media/{{ it.f }}" preload="none" muted playsinline loop{% if dims and dims[0] and dims[1] %} style="aspect-ratio: {{ dims[0] }} / {{ dims[1] }}"{% endif %}></video>
+          {% else %}
+            <img src="/media/{{ it.f }}" alt="{{ it.f }}"{% if dims and dims[0] and dims[1] %} style="aspect-ratio: {{ dims[0] }} / {{ dims[1] }}"{% endif %} loading="lazy" decoding="async">
+          {% endif %}
+        </figure>
+      {% endfor %}
+    {% endfor %}
+  </main>
+
+  <div id="lightbox" role="dialog" aria-label="图片预览" aria-hidden="true"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

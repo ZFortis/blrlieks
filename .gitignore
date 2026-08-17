@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+
+# 媒体文件（体积大，用户自行放置）
+bdsmlr_media/
+
+# 私人数据（点赞列表、下载进度等）
+likes_raw.txt
+bdsmlr_likes_posts.txt
+download_dupes_removed.txt
+download_failed.txt
+download_state.json
